@@ -1,0 +1,71 @@
+# region imports
+import hw5a as pta
+import random as rnd
+import math
+from matplotlib import pyplot as plt
+# endregion
+
+
+# region functions
+def ffPoint(Re, rr):
+    if Re >= 4000:
+        return pta.ff(Re, rr, CBEQN=True)
+
+    if Re <= 2000:
+        return 64 / Re
+
+    CBff = pta.ff(Re, rr, CBEQN=True)
+    Lamff = 64 / Re
+
+    mean = (CBff + Lamff) / 2
+    sig = 0.2 * mean
+
+    return rnd.normalvariate(mean, sig)
+
+
+def PlotPoint(Re, f):
+    pta.plotMoody(plotPoint=True, pt=(Re, f))
+
+
+def main():
+
+    # User Inputs
+    nu = 1.1e-5
+    D = float(input("Enter pipe diameter ft "))
+    R = float(input("Enter pipe roughness inches "))
+    FR = float(input("Enter flow rate ft^3/s: "))
+
+
+    # Area
+    A = math.pi * (D ** 2) / 4
+
+    # Velocity
+    V = FR / A
+
+    # Reynolds Number
+    Re = V * D / nu
+
+    # Relative Roughness
+    rr = R / D
+
+    # Friction Factor
+    f = ffPoint(Re, rr)
+
+    g = 32.2 #gravity
+    hf_L = (f * V**2) / (2 * g * D)
+
+    print("\nResults")
+    print("Reynolds number:", Re)
+    print("Friction factor:", f)
+    print("Head loss per foot (hf/L):", hf_L, "ft/ft")
+
+    PlotPoint(Re, f)
+
+
+# endregion
+
+
+# region function calls
+if __name__ == "__main__":
+    main()
+# endregion
